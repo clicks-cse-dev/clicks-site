@@ -11,7 +11,7 @@ import Mixpanel from '../components/analytics/Mixpanel.astro';
 import JsonLd from '../components/JsonLd.astro';
 import logo from '../assets/clicks-logo.png';
 import { dir, type Locale } from '../i18n';
-import { COMPANY_NAME, COMPANY_NAME_HE, SITE_URL, GOOGLE_SITE_VERIFICATION, EMAIL_SAPIR, PHONE, PHONE_E164, VAT } from '../config';
+import { COMPANY_NAME, COMPANY_NAME_HE, SITE_URL, GOOGLE_SITE_VERIFICATION, EMAIL_SAPIR, PHONE, PHONE_E164 } from '../config';
 import { buildOrganizationJsonLd } from '../lib/structuredData';
 
 const FONTS_URL =
@@ -96,7 +96,7 @@ const structuredData = [
     </main>
     <footer class="lp-footer">
       <div class="container lp-footer__inner">
-        <p>© {new Date().getFullYear()} {COMPANY_NAME_HE} · עוסק מורשה {VAT}</p>
+        <p>© {new Date().getFullYear()} {COMPANY_NAME_HE}</p>
         <p>
           <a href={`mailto:${EMAIL_SAPIR}`}>{EMAIL_SAPIR}</a> · <a href={`tel:${PHONE_E164}`}>{PHONE}</a> ·
           <a href="/privacy">מדיניות פרטיות</a> · <a href="/accessibility">הצהרת נגישות</a>
