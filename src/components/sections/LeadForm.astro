@@ -1,9 +1,12 @@
 ---
 /**
- * Lead form — posts to /api/lead (server.mjs), which emails the lead to sales.
- * Hebrew only, RTL via logical properties, tokens only.
+ * Lead form — the browser posts it to FormSubmit, which emails it to LEAD_EMAIL.
+ * No API key or account. Hebrew only, RTL via logical properties, tokens only.
  */
-import { PHONE, PHONE_E164, WHATSAPP } from '../../config';
+import { PHONE, PHONE_E164, WHATSAPP, EMAIL_SAPIR } from '../../config';
+
+/** Where leads are emailed. FormSubmit's random alias for it can replace the address here. */
+const LEAD_EMAIL = EMAIL_SAPIR;
 ---
 
 <section id="lead" class="section lead" aria-labelledby="lead-title">
@@ -20,7 +23,7 @@ import { PHONE, PHONE_E164, WHATSAPP } from '../../config';
         </p>
       </div>
 
-      <form class="lead__form" id="lead-form" novalidate>
+      <form class="lead__form" id="lead-form" data-to={LEAD_EMAIL} novalidate>
         <div class="lead__row">
           <label class="lead__field">
             <span>שם</span>
@@ -53,7 +56,7 @@ import { PHONE, PHONE_E164, WHATSAPP } from '../../config';
         <button class="btn btn-primary lead__submit" type="submit">שליחה</button>
         <p class="lead__status" role="status" aria-live="polite"></p>
         <p class="lead__legal">
-          הפרטים נשלחים אלינו בדוא״ל בלבד. <a href="/privacy">מדיניות פרטיות</a>
+          הפרטים נשלחים אלינו בדוא״ל בלבד (דרך FormSubmit). <a href="/privacy">מדיניות פרטיות</a>
         </p>
       </form>
     </div>
@@ -74,15 +77,36 @@ import { PHONE, PHONE_E164, WHATSAPP } from '../../config';
         status.textContent = 'נא להזין כתובת אימייל תקינה.';
         return;
       }
+      // Bots fill the hidden field: act as if it worked, send nothing.
+      if (data.website) {
+        form.reset();
+        status.dataset.state = 'ok';
+        status.textContent = 'תודה! הפנייה התקבלה ונחזור אליכם בהקדם.';
+        return;
+      }
       button.disabled = true;
       status.textContent = 'שולח…';
       try {
-        const res = await fetch('/api/lead', {
+        // FormSubmit (formsubmit.co) emails the submission to the address in the URL.
+        // No account or key; the first submission from the live domain sends a one-time
+        // "Activate form" email to that address.
+        const res = await fetch(`https://formsubmit.co/ajax/${form.dataset.to}`, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(data),
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({
+            _subject: `פנייה חדשה מהאתר: ${data.name?.trim() || data.email}`,
+            _replyto: data.email,
+            _template: 'table',
+            _captcha: 'false',
+            'אימייל': data.email,
+            'שם': data.name || '—',
+            'ארגון': data.organization || '—',
+            'טלפון': data.phone || '—',
+            'הודעה': data.message || '—',
+          }),
         });
-        if (!res.ok) throw new Error(String(res.status));
+        const json = (await res.json().catch(() => ({}))) as { success?: string | boolean };
+        if (!res.ok || String(json.success) !== 'true') throw new Error(String(res.status));
         form.reset();
         status.dataset.state = 'ok';
         status.textContent = 'תודה! הפנייה התקבלה ונחזור אליכם בהקדם.';
