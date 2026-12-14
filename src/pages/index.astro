@@ -1,19 +1,14 @@
 ---
 /**
- * Home — Hebrew (default locale, RTL). PRD §7 section order.
+ * Landing page — the whole site is this one page (+ privacy and accessibility).
+ * Every lead goes through the form at #lead, which emails sales via /api/lead.
  */
 import Layout from '../layouts/Layout.astro';
 import Hero from '../components/sections/Hero.astro';
 import TrustBand from '../components/sections/TrustBand.astro';
 import Positioning from '../components/sections/Positioning.astro';
 import Methodology from '../components/sections/Methodology.astro';
-import ProductsFamily from '../components/sections/ProductsFamily.astro';
-import ShowProduct from '../components/sections/ShowProduct.astro';
-import BySector from '../components/sections/BySector.astro';
-import CaseStudy from '../components/sections/CaseStudy.astro';
-import FoundersTeaser from '../components/sections/FoundersTeaser.astro';
-import ProcurementBand from '../components/sections/ProcurementBand.astro';
-import ClosingCTA from '../components/sections/ClosingCTA.astro';
+import LeadForm from '../components/sections/LeadForm.astro';
 import { buildHomepageServiceCatalogJsonLd } from '../lib/structuredData';
 
 const locale = 'he' as const;
@@ -23,59 +18,12 @@ const homepageJsonLd = buildHomepageServiceCatalogJsonLd(locale);
 <Layout
   locale={locale}
   title='שותף monday.com לרשויות, מלכ"רים וגופים ציבוריים — ייעוץ, אפיון והטמעה'
-  description='קליקס מלווה רשויות מקומיות, גופים ציבוריים, מלכ"רים וארגונים תפעוליים בהטמעת monday.com — אפיון תהליכים, בנייה על monday.com, אוטומציות, חיבורי CRM ו-GIS, ותחזוקה שוטפת. שותף monday.com מוסמך בישראל.'
+  description='קליקס מלווה רשויות מקומיות, גופים ציבוריים, מלכ"רים וארגונים תפעוליים בהטמעת monday.com — אפיון תהליכים, בנייה, אוטומציות, חיבורים ותחזוקה שוטפת. השאירו פרטים ונחזור אליכם.'
   jsonLd={homepageJsonLd}
 >
-  <Hero locale={locale} />
+  <Hero locale={locale} ctaHref="#lead" />
   <TrustBand locale={locale} />
   <Positioning locale={locale} />
   <Methodology locale={locale} />
-  <ProductsFamily locale={locale} />
-  <BySector locale={locale} />
-  <ShowProduct locale={locale} />
-  <CaseStudy locale={locale} />
-  <FoundersTeaser locale={locale} />
-  <ProcurementBand locale={locale} />
-  <ClosingCTA locale={locale} />
-
-  <section class="seo-context" aria-label="אודות קליקס">
-    <div class="container">
-      <div class="seo-context__body">
-        <h2 class="seo-context__title">שותף monday.com לרשויות ומגזר הציבורי בישראל</h2>
-        <p>קליקס סטרטג'יק אקוסיסטמס היא חברת ייעוץ והטמעה מוסמכת של monday.com, המתמחה בגופים ציבוריים, רשויות מקומיות, מועצות אזוריות, מלכ"רים וארגונים תפעוליים בישראל. אנו מלווים ארגונים משלב האפיון ועד לתחזוקה השוטפת — בנייה על monday.com, אוטומציות, חיבורי CRM, אינטגרציית GIS ועוד.</p>
-        <p>הגישה שלנו שונה מהמתחרים: אנחנו לא מוכרים רישיונות ולא פותחים לוחות בלי להבין את התהליך. כל פרויקט מתחיל במיפוי תהליכים מעמיק, מגיע לאדריכלות מידע ברורה, ומסתיים במערכת שאנשים משתמשים בה ביום-יום. ניסיוננו ברשויות מקומיות, גיוס מתנדבים, ניהול שירות אזרחי ותהליכי GIS אזוריים הופך אותנו לבחירה הטבעית לגוף שמחפש הטמעת monday.com שעובדת לאורך זמן.</p>
-        <p>אנו מציעים: <a href="/products/monday-cms">Clicks Monday CMS</a> לניהול תוכן ומידע ארגוני, <a href="/products/monday-gis">Clicks Monday GIS</a> לסנכרון מפות GIS עם monday.com, <a href="/products/clicks-deploy-ready">Clicks Deploy Ready</a> להשקה מהירה, <a href="/services/flowgram">FlowGram</a> לאפיון תהליכים, <a href="/services/clicks-tsm">Clicks TSM</a> לתחזוקה שוטפת, ועוד.</p>
-        <p>לקוחותינו כוללים רשויות מקומיות, מועצות אזוריות, מלכ"רים גדולים ומפעלים תעשייתיים. <a href="/cases">קראו סיפורי לקוח</a> או <a href="/sectors/public-sector">גלו כיצד עובדים עם מגזר ציבורי</a>.</p>
-      </div>
-    </div>
-  </section>
+  <LeadForm />
 </Layout>
-
-<style>
-  .seo-context {
-    padding-block: var(--space-7);
-    border-block-start: 1px solid var(--color-divider);
-    background: var(--color-surface-muted);
-  }
-  .seo-context__body {
-    max-width: var(--content-narrow);
-    margin-inline: auto;
-  }
-  .seo-context__title {
-    font-size: var(--text-lg);
-    font-weight: var(--font-weight-semibold);
-    color: var(--color-text);
-    margin-block-end: var(--space-4);
-  }
-  .seo-context p {
-    font-size: var(--text-sm);
-    line-height: var(--line-height-relaxed);
-    color: var(--color-text-secondary);
-    margin-block-end: var(--space-3);
-  }
-  .seo-context a {
-    color: var(--color-accent);
-    text-decoration: underline;
-    text-underline-offset: 2px;
-  }
-</style>

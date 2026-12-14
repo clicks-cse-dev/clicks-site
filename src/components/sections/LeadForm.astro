@@ -1,0 +1,234 @@
+---
+/**
+ * Lead form — the browser posts it to FormSubmit, which emails it to LEAD_EMAIL.
+ * No API key or account. Hebrew only, RTL via logical properties, tokens only.
+ */
+import { PHONE, PHONE_E164, WHATSAPP, EMAIL_SAPIR } from '../../config';
+
+/** Where leads are emailed. FormSubmit's random alias for it can replace the address here. */
+const LEAD_EMAIL = EMAIL_SAPIR;
+---
+
+<section id="lead" class="section lead" aria-labelledby="lead-title">
+  <div class="container">
+    <div class="lead__panel card">
+      <div class="lead__intro">
+        <h2 id="lead-title" class="lead__title">בואו נדבר על התהליכים שלכם</h2>
+        <p class="lead__text">
+          השאירו פרטים ונחזור אליכם תוך יום עסקים. שיחת היכרות קצרה, ללא התחייבות.
+        </p>
+        <p class="lead__alt">
+          מעדיפים לדבר עכשיו? <a href={`tel:${PHONE_E164}`}>{PHONE}</a> ·
+          <a href={WHATSAPP} target="_blank" rel="noopener noreferrer">וואטסאפ</a>
+        </p>
+      </div>
+
+      <form class="lead__form" id="lead-form" data-to={LEAD_EMAIL} novalidate>
+        <div class="lead__row">
+          <label class="lead__field">
+            <span>שם</span>
+            <input name="name" type="text" autocomplete="name" maxlength="120" />
+          </label>
+          <label class="lead__field">
+            <span>ארגון</span>
+            <input name="organization" type="text" autocomplete="organization" maxlength="160" />
+          </label>
+        </div>
+        <div class="lead__row">
+          <label class="lead__field">
+            <span>אימייל *</span>
+            <input name="email" type="email" autocomplete="email" required maxlength="200" dir="ltr" />
+          </label>
+          <label class="lead__field">
+            <span>טלפון</span>
+            <input name="phone" type="tel" autocomplete="tel" maxlength="40" dir="ltr" />
+          </label>
+        </div>
+        <label class="lead__field">
+          <span>במה נוכל לעזור?</span>
+          <textarea name="message" rows="4" maxlength="3000"></textarea>
+        </label>
+        <!-- Honeypot: humans never see or fill this. -->
+        <label class="lead__hp" aria-hidden="true">
+          Website <input name="website" type="text" tabindex="-1" autocomplete="off" />
+        </label>
+
+        <button class="btn btn-primary lead__submit" type="submit">שליחה</button>
+        <p class="lead__status" role="status" aria-live="polite"></p>
+        <p class="lead__legal">
+          הפרטים נשלחים אלינו בדוא״ל בלבד (דרך FormSubmit). <a href="/privacy">מדיניות פרטיות</a>
+        </p>
+      </form>
+    </div>
+  </div>
+</section>
+
+<script>
+  const form = document.getElementById('lead-form') as HTMLFormElement | null;
+  if (form) {
+    const status = form.querySelector('.lead__status') as HTMLElement;
+    const button = form.querySelector('button[type="submit"]') as HTMLButtonElement;
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      status.dataset.state = '';
+      const data = Object.fromEntries(new FormData(form).entries()) as Record<string, string>;
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email ?? '')) {
+        status.dataset.state = 'error';
+        status.textContent = 'נא להזין כתובת אימייל תקינה.';
+        return;
+      }
+      // Bots fill the hidden field: act as if it worked, send nothing.
+      if (data.website) {
+        form.reset();
+        status.dataset.state = 'ok';
+        status.textContent = 'תודה! הפנייה התקבלה ונחזור אליכם בהקדם.';
+        return;
+      }
+      button.disabled = true;
+      status.textContent = 'שולח…';
+      try {
+        // FormSubmit (formsubmit.co) emails the submission to the address in the URL.
+        // No account or key; the first submission from the live domain sends a one-time
+        // "Activate form" email to that address.
+        const res = await fetch(`https://formsubmit.co/ajax/${form.dataset.to}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({
+            _subject: `פנייה חדשה מהאתר: ${data.name?.trim() || data.email}`,
+            _replyto: data.email,
+            _template: 'table',
+            _captcha: 'false',
+            'אימייל': data.email,
+            'שם': data.name || '—',
+            'ארגון': data.organization || '—',
+            'טלפון': data.phone || '—',
+            'הודעה': data.message || '—',
+          }),
+        });
+        const json = (await res.json().catch(() => ({}))) as { success?: string | boolean };
+        if (!res.ok || String(json.success) !== 'true') throw new Error(String(res.status));
+        form.reset();
+        status.dataset.state = 'ok';
+        status.textContent = 'תודה! הפנייה התקבלה ונחזור אליכם בהקדם.';
+      } catch {
+        status.dataset.state = 'error';
+        status.textContent = 'השליחה נכשלה. אפשר לנסות שוב או לפנות אלינו בוואטסאפ.';
+      } finally {
+        button.disabled = false;
+      }
+    });
+  }
+</script>
+
+<style>
+  .lead {
+    scroll-margin-block-start: 72px;
+  }
+  .lead__panel {
+    display: grid;
+    gap: var(--space-7);
+    grid-template-columns: 1fr 1.4fr;
+    padding: var(--space-8);
+  }
+  @media (max-width: 860px) {
+    .lead__panel {
+      grid-template-columns: 1fr;
+      padding: var(--space-6) var(--space-5);
+      gap: var(--space-5);
+    }
+  }
+  .lead__title {
+    font-size: var(--text-3xl);
+    font-weight: var(--font-weight-bold);
+    color: var(--color-text);
+    margin-block-end: var(--space-4);
+  }
+  .lead__text {
+    font-size: var(--text-md);
+    color: var(--color-text-secondary);
+    margin-block-end: var(--space-4);
+  }
+  .lead__alt {
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+  }
+  .lead__alt a,
+  .lead__legal a {
+    color: var(--color-accent);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+  .lead__form {
+    display: grid;
+    gap: var(--space-4);
+  }
+  .lead__row {
+    display: grid;
+    gap: var(--space-4);
+    grid-template-columns: 1fr 1fr;
+  }
+  @media (max-width: 560px) {
+    .lead__row {
+      grid-template-columns: 1fr;
+    }
+  }
+  .lead__field {
+    display: grid;
+    gap: var(--space-2);
+    font-size: var(--text-sm);
+    font-weight: var(--font-weight-medium);
+    color: var(--color-text);
+  }
+  .lead__field input,
+  .lead__field textarea {
+    font: inherit;
+    font-weight: var(--font-weight-normal);
+    font-size: var(--text-base);
+    color: var(--color-text);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-md);
+    padding: var(--space-3) var(--space-4);
+    min-width: 0;
+  }
+  .lead__field input:focus-visible,
+  .lead__field textarea:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 1px;
+    border-color: var(--color-accent);
+  }
+  .lead__field textarea {
+    resize: vertical;
+  }
+  .lead__hp {
+    position: absolute;
+    inset-inline-start: -10000px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .lead__submit {
+    justify-self: start;
+    min-width: 160px;
+  }
+  .lead__submit:disabled {
+    opacity: 0.6;
+    cursor: progress;
+  }
+  .lead__status {
+    font-size: var(--text-sm);
+    min-height: 1.5em;
+    color: var(--color-text-secondary);
+  }
+  .lead__status[data-state='ok'] {
+    color: var(--color-success);
+    font-weight: var(--font-weight-semibold);
+  }
+  .lead__status[data-state='error'] {
+    color: var(--color-danger);
+  }
+  .lead__legal {
+    font-size: var(--text-xs);
+    color: var(--color-text-muted);
+  }
+</style>

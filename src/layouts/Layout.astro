@@ -2,18 +2,16 @@
 /**
  * Base layout for every page.
  * Sets <html lang dir> from locale (rtl for he), loads fonts + global tokens,
- * renders Header + <slot/> + Footer. (PRD §1, §9, §10.)
+ * renders a minimal landing header + <slot/> + footer (single-page site).
  */
 import { getImage } from 'astro:assets';
 import '../styles/design-system.css';
 import '../styles/inner-pages.css';
-import Header from '../components/Header.astro';
-import Footer from '../components/Footer.astro';
 import Mixpanel from '../components/analytics/Mixpanel.astro';
 import JsonLd from '../components/JsonLd.astro';
 import logo from '../assets/clicks-logo.png';
-import { dir, canonicalPathFromUrl, localizedPath, LOCALES, type Locale } from '../i18n';
-import { COMPANY_NAME, SITE_URL } from '../config';
+import { dir, type Locale } from '../i18n';
+import { COMPANY_NAME, COMPANY_NAME_HE, SITE_URL, GOOGLE_SITE_VERIFICATION, EMAIL_SAPIR, PHONE, PHONE_E164, VAT } from '../config';
 import { buildOrganizationJsonLd } from '../lib/structuredData';
 
 const FONTS_URL =
@@ -34,12 +32,7 @@ const { locale, title, description = '', jsonLd } = Astro.props;
 const htmlDir = dir(locale);
 const fullTitle = title ? `${title} · ${COMPANY_NAME}` : COMPANY_NAME;
 const canonical = new URL(Astro.url.pathname, SITE_URL).href;
-const canonicalPath = canonicalPathFromUrl(Astro.url);
 const ogImage = new URL('/og.png', SITE_URL).href;
-const hreflangLinks = LOCALES.map((loc) => ({
-  locale: loc,
-  href: new URL(localizedPath(canonicalPath, loc), SITE_URL).href,
-}));
 
 const structuredData = [
   buildOrganizationJsonLd(locale),
@@ -53,10 +46,6 @@ const structuredData = [
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="canonical" href={canonical} />
-    {hreflangLinks.map((alt) => (
-      <link rel="alternate" hreflang={alt.locale} href={alt.href} />
-    ))}
-    <link rel="alternate" hreflang="x-default" href={hreflangLinks.find((a) => a.locale === 'he')!.href} />
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -94,11 +83,73 @@ const structuredData = [
   </head>
   <body>
     <a class="skip-link" href="#main">{locale === 'he' ? 'דלג לתוכן' : 'Skip to content'}</a>
-    <Header locale={locale} />
+    <header class="lp-header">
+      <div class="container lp-header__inner">
+        <a href="/" class="lp-header__logo" aria-label={COMPANY_NAME}>
+          <img src={headerLogo.src} alt={COMPANY_NAME} class="lp-header__img" fetchpriority="high" />
+        </a>
+        <a class="btn btn-primary lp-header__cta" href="/#lead">דברו איתנו</a>
+      </div>
+    </header>
     <main id="main">
       <slot />
     </main>
-    <Footer locale={locale} />
+    <footer class="lp-footer">
+      <div class="container lp-footer__inner">
+        <p>© {new Date().getFullYear()} {COMPANY_NAME_HE} · עוסק מורשה {VAT}</p>
+        <p>
+          <a href={`mailto:${EMAIL_SAPIR}`}>{EMAIL_SAPIR}</a> · <a href={`tel:${PHONE_E164}`}>{PHONE}</a> ·
+          <a href="/privacy">מדיניות פרטיות</a> · <a href="/accessibility">הצהרת נגישות</a>
+        </p>
+      </div>
+    </footer>
     <Mixpanel />
   </body>
 </html>
+
+<style>
+  .lp-header {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 20;
+    background: color-mix(in srgb, var(--color-surface) 88%, transparent);
+    backdrop-filter: blur(10px);
+    border-block-end: 1px solid var(--color-divider);
+  }
+  .lp-header__inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    min-height: 68px;
+  }
+  .lp-header__img {
+    display: block;
+    height: 36px;
+    width: auto;
+  }
+  .lp-header__cta {
+    white-space: nowrap;
+  }
+  .lp-footer {
+    border-block-start: 1px solid var(--color-divider);
+    background: var(--color-surface-muted);
+    padding-block: var(--space-6);
+    font-size: var(--text-sm);
+    color: var(--color-text-secondary);
+  }
+  .lp-footer__inner {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-3);
+  }
+  .lp-footer a {
+    color: var(--color-text-secondary);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+  .lp-footer a:hover {
+    color: var(--color-accent);
+  }
+</style>

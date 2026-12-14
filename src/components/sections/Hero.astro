@@ -15,8 +15,10 @@ import mondayPartnerBadge from '../../assets/monday-partner-badge.png';
 
 interface Props {
   locale: Locale;
+  /** Where the main button goes; defaults to the booking calendar. */
+  ctaHref?: string;
 }
-const { locale } = Astro.props;
+const { locale, ctaHref = BOOKING_URL } = Astro.props;
 
 const content = {
   he: {
@@ -29,7 +31,7 @@ const content = {
       'קליקס מלווה רשויות, גופים ציבוריים, מלכ״רים וארגונים תפעוליים בהפיכת תהליכים מפוזרים ללוחות monday.com שעובדים ביום־יום: אפיון, בנייה, חיבורים ותחזוקה שוטפת.',
     trustLine: 'מראים את המערכת עצמה, לא רק תהליך על שקף.',
     cta: 'לקביעת שיחת ייעוץ',
-    ctaAria: 'לקביעת שיחת ייעוץ ביומן Google',
+    ctaAria: 'לקביעת שיחת ייעוץ — השארת פרטים',
     diagramTitle: 'מהאפיון ועד התחזוקה',
     stepsLabel: 'שלבי העבודה',
     steps: ['אפיון', 'ארכיטקטורה', 'בנייה על monday', 'תפעול ותחזוקה'],
@@ -106,7 +108,7 @@ const t = content[locale];
       <p class="hero__trust-mobile">{t.trustLine}</p>
 
       <div class="hero__actions">
-        <a class="btn btn-primary hero__cta" href={BOOKING_URL} aria-label={t.ctaAria}>
+        <a class="btn btn-primary hero__cta" href={ctaHref} aria-label={t.ctaAria}>
           {t.cta}
           <svg class="hero__cta-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <path d="M5 12h13M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
